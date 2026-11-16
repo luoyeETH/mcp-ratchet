@@ -1,0 +1,27 @@
+# Dependencies & Build
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Generated reports & temporary outputs
+coverage/
+*.sarif
+*.html
+!fixtures/**/*.html
+tmp/
+.tmp/
+*.log
+npm-debug.log*
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

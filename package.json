@@ -1,0 +1,68 @@
+{
+  "name": "mcp-ratchet",
+  "version": "0.1.0",
+  "description": "Zero-LLM CI contract lockfile, rug-pull scanner, context-tax auditor, and deterministic cassette fuzzer for MCP servers",
+  "license": "MIT",
+  "author": {
+    "name": "luoyeETH",
+    "email": "dev@luoye.de",
+    "url": "https://luoye.de"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/luoyeETH/mcp-ratchet.git"
+  },
+  "homepage": "https://github.com/luoyeETH/mcp-ratchet#readme",
+  "bugs": {
+    "url": "https://github.com/luoyeETH/mcp-ratchet/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "security",
+    "rug-pull",
+    "prompt-injection",
+    "lockfile",
+    "ci",
+    "sarif",
+    "fuzzer",
+    "context-budget",
+    "cassette"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "mcp-ratchet": "./dist/cli/index.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\"",
+    "build": "tsc -p tsconfig.json && node -e \"import('node:fs').then(fs => { try { fs.chmodSync('dist/cli/index.js', 0o755); } catch {} })\"",
+    "typecheck": "tsc -p tsconfig.typecheck.json",
+    "test": "npm run build && node --test test/*.test.ts",
+    "prepublishOnly": "npm run clean && npm run typecheck && npm run build && npm test"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^5.9.3"
+  }
+}
