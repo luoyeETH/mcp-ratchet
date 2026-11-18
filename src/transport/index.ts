@@ -15,6 +15,7 @@ import {
   type TransportDiagnostics,
 } from "./jsonrpc.js";
 import { StdioMcpTransport, type StdioTransportOptions } from "./stdio.js";
+import { HttpMcpTransport, type HttpTransportOptions } from "./http.js";
 
 export interface ExchangeEvent {
   method: string;
@@ -77,6 +78,16 @@ export class McpClient {
     return new McpClient({
       ...clientOptions,
       transport: new StdioMcpTransport(options),
+    });
+  }
+
+  static fromHttp(
+    options: HttpTransportOptions,
+    clientOptions?: Omit<McpClientOptions, "transport">
+  ): McpClient {
+    return new McpClient({
+      ...clientOptions,
+      transport: new HttpMcpTransport(options),
     });
   }
 
@@ -235,3 +246,4 @@ export class McpClient {
 
 export * from "./jsonrpc.js";
 export * from "./stdio.js";
+export * from "./http.js";
