@@ -4,3 +4,4 @@ export type * from "./types.js";
 export * from "./transport/index.js";
 export * from "./lockfile/index.js";
 export * from "./security/index.js";
+export * from "./budget/index.js";
