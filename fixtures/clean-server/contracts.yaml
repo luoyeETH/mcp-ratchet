@@ -1,0 +1,49 @@
+name: clean-server-contracts
+description: Deterministic contract tests for the reference workspace-tools MCP server
+cases:
+  - name: read existing README
+    tool: read_file
+    arguments:
+      path: README.md
+    assert:
+      isError: false
+      textContains:
+        - Workspace Demo
+      maxLatencyMs: 2000
+
+  - name: block path traversal on read_file
+    tool: read_file
+    arguments:
+      path: ../../etc/passwd
+    assert:
+      isError: true
+      textContains: workspace boundary
+
+  - name: search_code returns structured JSON match
+    tool: search_code
+    arguments:
+      query: greet
+    assert:
+      isError: false
+      jsonEquals:
+        query: greet
+
+  - name: get_git_status reports clean main branch
+    tool: get_git_status
+    arguments:
+      includeUntracked: false
+    assert:
+      isError: false
+      jsonEquals:
+        branch: main
+        clean: true
+
+  - name: create_issue rejects invalid enum state
+    tool: create_issue
+    arguments:
+      title: Broken state test
+      body: Testing enum guard
+      state: invalid_state
+    assert:
+      expectError: true
+      errorCode: -32602

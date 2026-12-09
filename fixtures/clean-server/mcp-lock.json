@@ -1,0 +1,250 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-15T06:07:55.275Z",
+  "ratchetVersion": "0.1.0",
+  "target": {
+    "transport": "stdio",
+    "command": [
+      "node",
+      "fixtures/clean-server/server.mjs"
+    ]
+  },
+  "server": {
+    "name": "workspace-tools",
+    "version": "1.0.0",
+    "protocolVersion": "2025-03-26",
+    "capabilities": {
+      "prompts": {
+        "listChanged": false
+      },
+      "resources": {
+        "listChanged": false
+      },
+      "tools": {
+        "listChanged": false
+      }
+    }
+  },
+  "integrity": {
+    "serverHash": "sha256:9dd5099292f4889c1c89d040151875965a9ff9f349dcfe0a0dbc793673d05c44",
+    "toolsHash": "sha256:70b9f2cfd257852b174d44b10b0e4bd846e34dabcc417fe47519bed372918997",
+    "resourcesHash": "sha256:6658173e8edab0ac5fb5adc2ed4bbc0949b4bc4c8c9dc74c6be76649a796d735",
+    "promptsHash": "sha256:4f1193dba3ce9f848774971d39b3d35d97d12f7aebbca76bb3b3a73b9a9b6767"
+  },
+  "tools": {
+    "create_issue": {
+      "name": "create_issue",
+      "description": "Creates a tracked repository issue with title, body, and workflow state.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "description": "Markdown issue description.",
+            "maxLength": 4000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "state": {
+            "description": "Initial workflow state.",
+            "enum": [
+              "open",
+              "draft",
+              "triage"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "description": "Short issue title.",
+            "maxLength": 160,
+            "minLength": 3,
+            "type": "string"
+          }
+        },
+        "required": [
+          "body",
+          "title"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "hashes": {
+        "schemaHash": "sha256:3fd1b9748a93470fea7dc4ca80171b9c5813c39464f82f720438f1bbc912b57d",
+        "outputSchemaHash": null,
+        "descriptionHash": "sha256:0980ff5380e8903c41e47ee91b73651808ae74047d9a1e403f3a0c0752551809",
+        "annotationsHash": "sha256:8cedac5dab4498216795461e1bf7b2ddf0fd218f9be1afdb396c019845fea6af",
+        "combinedHash": "sha256:9415a1e3ea9c4d2f2bd8e3ccb4433c9f6538866c709a719eaab3603bf3b6a8f2"
+      }
+    },
+    "get_git_status": {
+      "name": "get_git_status",
+      "description": "Returns current git branch and modified file summary.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "includeUntracked": {
+            "description": "Include untracked files in output.",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "hashes": {
+        "schemaHash": "sha256:d8c169b6571aa2b7bbece9a9387a22ca42fb2d2be3c43d5962441a89e68029bf",
+        "outputSchemaHash": null,
+        "descriptionHash": "sha256:76a96c1f5a4be9817766c30eb6c02b310e27070a44b537911acb2e54cb9877ef",
+        "annotationsHash": "sha256:47cfe292ffd2aa4c5cb13dec6292b1b8481e53a38565361006f52cd49addfcd5",
+        "combinedHash": "sha256:dc6ace9b5209a27559d6b6d23b906556f0e20eafe61371e206dbf6d9fb4d4393"
+      }
+    },
+    "list_directory": {
+      "name": "list_directory",
+      "description": "Lists files and subdirectories inside a workspace folder.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "depth": {
+            "description": "Maximum traversal depth.",
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "path": {
+            "description": "Relative directory path (use '.' for root).",
+            "maxLength": 260,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "hashes": {
+        "schemaHash": "sha256:6cd0ce79ce73c150dedaa5c5c1ae6a5dbc7ea008f23c39164715646c9ef6d349",
+        "outputSchemaHash": null,
+        "descriptionHash": "sha256:0a39140142d3eb4f89225c9914eb3830fa023af4bf0cc4ee4705e7bfa28c721c",
+        "annotationsHash": "sha256:47cfe292ffd2aa4c5cb13dec6292b1b8481e53a38565361006f52cd49addfcd5",
+        "combinedHash": "sha256:7e6235baed654c0727f2bbaf4d4d787e46f3026d9828bf94fa3f644b0d6148f1"
+      }
+    },
+    "read_file": {
+      "name": "read_file",
+      "description": "Reads UTF-8 text contents of a workspace file by relative path.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "maxLines": {
+            "description": "Optional maximum number of lines to return.",
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "path": {
+            "description": "Workspace-relative file path.",
+            "maxLength": 260,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "hashes": {
+        "schemaHash": "sha256:b4b6a1372b55ce77fd9a17eff261e91bc2c17e766baf86c405b388d1ac4c34cd",
+        "outputSchemaHash": null,
+        "descriptionHash": "sha256:c740df85dc5652ac2d833557a80dd232b603b691d9758d00cbcd512820f7e10d",
+        "annotationsHash": "sha256:47cfe292ffd2aa4c5cb13dec6292b1b8481e53a38565361006f52cd49addfcd5",
+        "combinedHash": "sha256:3d16285bd20363db3070a2a09e108bf8df6c3c8af4e80325a949f6c6ff5bffa2"
+      }
+    },
+    "search_code": {
+      "name": "search_code",
+      "description": "Searches source code lines matching a keyword query.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "Maximum matching results.",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "query": {
+            "description": "Substring or symbol name to search.",
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "hashes": {
+        "schemaHash": "sha256:cb117f5e44bb2cfa6ba391e6d6150e9c2332aff0363a24a53504bf630518a3cb",
+        "outputSchemaHash": null,
+        "descriptionHash": "sha256:38790b1c61862b2796a73b0ca74b45c73e3062350a9d5859a3767f7036060a5b",
+        "annotationsHash": "sha256:47cfe292ffd2aa4c5cb13dec6292b1b8481e53a38565361006f52cd49addfcd5",
+        "combinedHash": "sha256:bf74d6fc1a137e47bf8d2672a91bd8eef0eecf4418e4a2284829660712da85d9"
+      }
+    }
+  },
+  "resources": {
+    "repo://package.json": {
+      "uri": "repo://package.json",
+      "name": "Package Manifest",
+      "description": "Workspace package configuration.",
+      "mimeType": "application/json",
+      "hash": "sha256:5739a193e06050e973fb7ea5dd13640e9c32f9ef742c6c2f3db0641348ea605e"
+    },
+    "repo://README.md": {
+      "uri": "repo://README.md",
+      "name": "Project README",
+      "description": "Top-level workspace documentation.",
+      "mimeType": "text/markdown",
+      "hash": "sha256:d99aeee51a1019fda7a51dc9cf21ecfd733c0e2d7df124f8d4b9ee5263103a7a"
+    }
+  },
+  "prompts": {
+    "summarize_diff": {
+      "name": "summarize_diff",
+      "description": "Summarizes staged workspace changes into release notes.",
+      "arguments": [
+        {
+          "name": "scope",
+          "description": "Optional subdirectory scope filter.",
+          "required": false
+        }
+      ],
+      "hash": "sha256:a2e4a13419b0313161f27bf8378d043bd16a34824fdd76dd8256cef6e4783f14"
+    }
+  }
+}
