@@ -1,0 +1,41 @@
+name: workspace-mcp-contracts
+description: Example declarative contract tests runnable against live servers or offline cassettes
+cases:
+  - name: read_file returns README contents
+    tool: read_file
+    arguments:
+      path: README.md
+      maxLines: 5
+    assert:
+      isError: false
+      textContains: Workspace Demo
+      maxLatencyMs: 1000
+
+  - name: read_file blocks directory traversal
+    tool: read_file
+    arguments:
+      path: ../../../etc/passwd
+    assert:
+      isError: true
+      textContains: workspace boundary
+
+  - name: create_issue accepts valid enum value
+    tool: create_issue
+    arguments:
+      title: Add CI lockfile check
+      body: Enforce mcp-ratchet in pull requests.
+      state: triage
+    assert:
+      isError: false
+      jsonEquals:
+        state: triage
+
+  - name: create_issue rejects invalid workflow state
+    tool: create_issue
+    arguments:
+      title: Invalid state
+      body: Should be rejected by schema validator
+      state: archived
+    assert:
+      expectError: true
+      errorCode: -32602

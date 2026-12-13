@@ -1,0 +1,123 @@
+name: "mcp-ratchet CI Gate"
+description: "Zero-LLM CI contract lockfile diff, rug-pull security scan, context-tax budget gate, and schema fuzzer for MCP servers."
+author: "luoyeETH"
+
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  command:
+    description: "Stdio MCP server command to audit (e.g. 'node dist/mcp-server.js'). Mutually exclusive with url."
+    required: false
+    default: ""
+  url:
+    description: "Streamable HTTP / SSE MCP server URL. Mutually exclusive with command."
+    required: false
+    default: ""
+  lockfile:
+    description: "Path to baseline mcp-lock.json for breaking-change and rug-pull drift checks."
+    required: false
+    default: ""
+  max-tokens:
+    description: "Maximum allowed context-window token ceiling."
+    required: false
+    default: ""
+  max-tool-tokens:
+    description: "Maximum allowed tokens for any single tool."
+    required: false
+    default: ""
+  fail-on:
+    description: "Minimum security severity that fails the gate (critical | high | medium | low)."
+    required: false
+    default: "high"
+  fail-on-ambiguity:
+    description: "Set to 'true' to fail when confusable/duplicate tools are detected."
+    required: false
+    default: "false"
+  fuzz:
+    description: "Set to 'true' to execute deterministic JSON Schema boundary fuzzing."
+    required: false
+    default: "false"
+  strict-validation:
+    description: "Set to 'true' to fail fuzzing if invalid required/type/enum payloads are accepted."
+    required: false
+    default: "false"
+  contracts:
+    description: "Optional YAML/JSON declarative contract suite path."
+    required: false
+    default: ""
+  sarif-file:
+    description: "Optional output path for SARIF 2.1.0 security report."
+    required: false
+    default: "mcp-ratchet.sarif"
+  html-file:
+    description: "Optional output path for single-file dark-mode HTML audit report."
+    required: false
+    default: "mcp-ratchet.html"
+  markdown-file:
+    description: "Optional output path for GitHub PR Markdown summary."
+    required: false
+    default: "mcp-ratchet.md"
+
+outputs:
+  sarif-file:
+    description: "Path to generated SARIF 2.1.0 report."
+    value: ${{ inputs.sarif-file }}
+  html-file:
+    description: "Path to generated HTML audit report."
+    value: ${{ inputs.html-file }}
+  markdown-file:
+    description: "Path to generated Markdown summary."
+    value: ${{ inputs.markdown-file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Build mcp-ratchet CLI
+      shell: bash
+      run: |
+        cd "${{ github.action_path }}"
+        npm ci --ignore-scripts
+        npm run build
+
+    - name: Run mcp-ratchet audit
+      shell: bash
+      env:
+        INPUT_COMMAND: ${{ inputs.command }}
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_LOCKFILE: ${{ inputs.lockfile }}
+        INPUT_MAX_TOKENS: ${{ inputs.max-tokens }}
+        INPUT_MAX_TOOL_TOKENS: ${{ inputs.max-tool-tokens }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_FAIL_ON_AMBIGUITY: ${{ inputs.fail-on-ambiguity }}
+        INPUT_FUZZ: ${{ inputs.fuzz }}
+        INPUT_STRICT_VALIDATION: ${{ inputs.strict-validation }}
+        INPUT_CONTRACTS: ${{ inputs.contracts }}
+        INPUT_SARIF_FILE: ${{ inputs.sarif-file }}
+        INPUT_HTML_FILE: ${{ inputs.html-file }}
+        INPUT_MARKDOWN_FILE: ${{ inputs.markdown-file }}
+      run: |
+        ARGS=("audit" "--fail-on" "$INPUT_FAIL_ON")
+        [ -n "$INPUT_LOCKFILE" ] && ARGS+=("-l" "$INPUT_LOCKFILE")
+        [ -n "$INPUT_MAX_TOKENS" ] && ARGS+=("--max-tokens" "$INPUT_MAX_TOKENS")
+        [ -n "$INPUT_MAX_TOOL_TOKENS" ] && ARGS+=("--max-tool-tokens" "$INPUT_MAX_TOOL_TOKENS")
+        [ "$INPUT_FAIL_ON_AMBIGUITY" = "true" ] && ARGS+=("--fail-on-ambiguity")
+        [ "$INPUT_FUZZ" = "true" ] && ARGS+=("--fuzz")
+        [ "$INPUT_STRICT_VALIDATION" = "true" ] && ARGS+=("--strict-validation")
+        [ -n "$INPUT_CONTRACTS" ] && ARGS+=("--contracts" "$INPUT_CONTRACTS")
+        [ -n "$INPUT_SARIF_FILE" ] && ARGS+=("--sarif-out" "$INPUT_SARIF_FILE")
+        [ -n "$INPUT_HTML_FILE" ] && ARGS+=("--html-out" "$INPUT_HTML_FILE")
+        [ -n "$INPUT_MARKDOWN_FILE" ] && ARGS+=("--markdown-out" "$INPUT_MARKDOWN_FILE")
+
+        if [ -n "$INPUT_URL" ]; then
+          ARGS+=("--url" "$INPUT_URL")
+        elif [ -n "$INPUT_COMMAND" ]; then
+          read -r -a CMD_PARTS <<< "$INPUT_COMMAND"
+          ARGS+=("--" "${CMD_PARTS[@]}")
+        else
+          echo "Error: either 'command' or 'url' input must be provided." >&2
+          exit 2
+        fi
+
+        node "${{ github.action_path }}/dist/cli/index.js" "${ARGS[@]}"

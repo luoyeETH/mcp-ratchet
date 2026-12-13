@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, Build & Test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Run unit and E2E test suite
+        run: npm test
+
+      - name: Self-audit clean reference MCP server
+        run: |
+          node dist/cli/index.js audit \
+            -l fixtures/clean-server/mcp-lock.json \
+            --max-tokens 1000 \
+            --fail-on-ambiguity \
+            --fuzz \
+            --strict-validation \
+            --contracts fixtures/clean-server/contracts.yaml \
+            --sarif-out /tmp/mcp-ratchet-ci.sarif \
+            --html-out /tmp/mcp-ratchet-ci.html \
+            -- node fixtures/clean-server/server.mjs

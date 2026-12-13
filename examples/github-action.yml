@@ -1,0 +1,55 @@
+# Drop-in GitHub Actions workflow enforcing MCP contract stability,
+# rug-pull security scanning (with SARIF upload), and context-tax budgets.
+name: MCP Contract & Security Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  mcp-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Run mcp-ratchet gate
+        id: ratchet
+        uses: luoyeETH/mcp-ratchet@v0.1.0
+        with:
+          command: "node fixtures/clean-server/server.mjs"
+          lockfile: "fixtures/clean-server/mcp-lock.json"
+          max-tokens: "1500"
+          fail-on: "high"
+          fail-on-ambiguity: "true"
+          fuzz: "true"
+          strict-validation: "true"
+          contracts: "fixtures/clean-server/contracts.yaml"
+          sarif-file: "mcp-ratchet.sarif"
+          html-file: "mcp-ratchet.html"
+          markdown-file: "mcp-ratchet.md"
+
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always() && hashFiles('mcp-ratchet.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: mcp-ratchet.sarif
+
+      - name: Publish Step Summary
+        if: always() && hashFiles('mcp-ratchet.md') != ''
+        run: cat mcp-ratchet.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload HTML Audit Report
+        if: always() && hashFiles('mcp-ratchet.html') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-ratchet-html-report
+          path: mcp-ratchet.html
