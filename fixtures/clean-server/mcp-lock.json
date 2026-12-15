@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-15T06:07:55.275Z",
-  "ratchetVersion": "0.1.0",
+  "generatedAt": "2026-12-15T04:45:12.000Z",
+  "ratchetVersion": "0.2.3",
   "target": {
     "transport": "stdio",
     "command": [

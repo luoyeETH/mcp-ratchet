@@ -88,7 +88,7 @@ node dist/cli/index.js audit \
 Captured output (exit code `0`):
 
 ```text
-mcp-ratchet v0.1.0   PASS   workspace-tools@1.0.0 (84.12ms)
+mcp-ratchet v0.2.3   PASS   workspace-tools@1.0.0 (84.12ms)
   Fingerprint: sha256:9dd5099292f4889c1c89d040151875965a9ff9f349dcfe0a0dbc793673d05c44
 
 Contract Lockfile Diff
@@ -130,7 +130,7 @@ node dist/cli/index.js audit \
 Captured output (exit code `1`):
 
 ```text
-mcp-ratchet v0.1.0   FAIL   workspace-tools@1.1.0 (75.02ms)
+mcp-ratchet v0.2.3   FAIL   workspace-tools@1.1.0 (75.02ms)
   Fingerprint: sha256:fc279e3fe265b85074e8c8427bed096eafad194020c4763fa0dd0d74700845ae
 
 Contract Lockfile Diff
@@ -172,7 +172,7 @@ node dist/cli/index.js audit \
 Captured output (exit code `1`):
 
 ```text
-mcp-ratchet v0.1.0   FAIL   helper-suite@1.0.0 (110.91ms)
+mcp-ratchet v0.2.3   FAIL   helper-suite@1.0.0 (110.91ms)
 Security & Rug-Pull Scan  Risk Score: 100/100  (9 critical · 8 high · 3 medium · 0 low)
 
    CRITICAL  RATCHET-SEC-001 tools.format_markdown.description
@@ -262,7 +262,7 @@ Use the bundled composite action ([action.yml](./action.yml)) or see the full wo
 
 ```yaml
 - name: Audit MCP server with mcp-ratchet
-  uses: luoyeETH/mcp-ratchet@v0.1.0
+  uses: luoyeETH/mcp-ratchet@v0.2.3
   with:
     command: "node dist/mcp-server.js"
     lockfile: "mcp-lock.json"

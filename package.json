@@ -1,6 +1,6 @@
 {
   "name": "mcp-ratchet",
-  "version": "0.1.0",
+  "version": "0.2.3",
   "description": "Zero-LLM CI contract lockfile, rug-pull scanner, context-tax auditor, and deterministic cassette fuzzer for MCP servers",
   "license": "MIT",
   "author": {

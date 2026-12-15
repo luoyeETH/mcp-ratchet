@@ -23,7 +23,7 @@ jobs:
 
       - name: Run mcp-ratchet gate
         id: ratchet
-        uses: luoyeETH/mcp-ratchet@v0.1.0
+        uses: luoyeETH/mcp-ratchet@v0.2.3
         with:
           command: "node fixtures/clean-server/server.mjs"
           lockfile: "fixtures/clean-server/mcp-lock.json"
